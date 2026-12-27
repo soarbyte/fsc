@@ -198,7 +198,7 @@ cargo test --locked
 cargo clippy --all-targets --locked -- -D warnings
 ```
 
-Use `develop` for ongoing work and `main` for releases. Version tags build and test native x64/arm64 archives for all three operating systems before publishing with checksums. Unix TLS tests require OpenSSL. Windows tests cover PowerShell commands, process-tree cancellation, lifecycle operations and file transfers. Installer tests use local fixtures without network or profile changes.
+Use `develop` for ongoing work and `main` for releases. Version tags build and test native x64/arm64 archives for all three operating systems before publishing with checksums. Unix TLS tests require OpenSSL. Windows tests cover PowerShell commands, process-tree cancellation, lifecycle operations and file transfers. Installer tests use local fixtures without network; Windows PATH changes are restored after testing.
 
 ```sh
 fsc --help
