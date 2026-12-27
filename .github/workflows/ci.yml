@@ -36,6 +36,7 @@ jobs:
       - name: Lints
         run: cargo clippy --all-targets --locked -- -D warnings
       - name: Tests
+        timeout-minutes: 10
         run: cargo test --all-targets --locked
         env:
           RUST_BACKTRACE: '1'

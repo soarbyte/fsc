@@ -22,6 +22,34 @@ use windows_sys::Win32::{
 
 pub struct Job(OwnedHandle);
 
+/// A daemon must not retain its launcher's original redirected pipes. Its own
+/// configured stdio is still duplicated and inherited by std::process normally.
+pub fn prevent_stdio_inheritance() -> Result<()> {
+    use windows_sys::Win32::{
+        Foundation::{HANDLE_FLAG_INHERIT, SetHandleInformation},
+        Storage::FileSystem::{FILE_TYPE_DISK, FILE_TYPE_PIPE, GetFileType},
+        System::Console::{GetStdHandle, STD_ERROR_HANDLE, STD_INPUT_HANDLE, STD_OUTPUT_HANDLE},
+    };
+    for kind in [STD_INPUT_HANDLE, STD_OUTPUT_HANDLE, STD_ERROR_HANDLE] {
+        // SAFETY: GetStdHandle borrows a process-owned handle; we never close it.
+        let handle = unsafe { GetStdHandle(kind) };
+        if handle.is_null() || handle == INVALID_HANDLE_VALUE {
+            continue;
+        }
+        // SAFETY: the process owns this live handle throughout initialization.
+        let file_type = unsafe { GetFileType(handle) };
+        if file_type == FILE_TYPE_PIPE || file_type == FILE_TYPE_DISK {
+            // SAFETY: clear only the inheritance flag; access rights are unchanged.
+            ensure!(
+                unsafe { SetHandleInformation(handle, HANDLE_FLAG_INHERIT, 0) } != 0,
+                "cannot isolate inherited stdio: {}",
+                std::io::Error::last_os_error()
+            );
+        }
+    }
+    Ok(())
+}
+
 impl Job {
     pub fn new() -> Result<Self> {
         // SAFETY: null attributes/name request a new unnamed, non-inheritable job.

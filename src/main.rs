@@ -171,6 +171,8 @@ pub struct Connect {
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    #[cfg(windows)]
+    windows::prevent_stdio_inheritance()?;
     tls::provider().install_default().ok();
     let cli = Cli::parse();
     match cli.command {

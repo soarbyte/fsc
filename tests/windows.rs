@@ -221,6 +221,12 @@ async fn cancellation_terminates_windows_job_descendants() {
 
 #[tokio::test]
 async fn windows_daemon_start_stop_remove_without_ttl() {
+    timeout(Duration::from_secs(60), windows_daemon_lifecycle())
+        .await
+        .expect("daemon lifecycle must complete without retaining launcher pipes");
+}
+
+async fn windows_daemon_lifecycle() {
     let root = tempfile::tempdir().unwrap();
     let cli = || {
         let mut command = Command::new(env!("CARGO_BIN_EXE_fsc"));
