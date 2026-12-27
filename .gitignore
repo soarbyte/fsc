@@ -1,0 +1,10 @@
+/target/
+*.log
+.fsc/
+/dist/
+*.fsc-resume.json
+*.link
+.env
+*.pem
+*.key
+__pycache__/
