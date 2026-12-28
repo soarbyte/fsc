@@ -66,6 +66,8 @@ $env:FSC_VERSION = 'v0.1.0'; irm https://raw.githubusercontent.com/soarbyte/fsc/
 
 Set `FSC_INSTALL` for a custom directory and `FSC_NO_MODIFY_PATH=1` to leave profiles/PATH untouched. Re-run the installer to upgrade; stop running FSC processes first on Windows so `fsc.exe` can be replaced.
 
+On shared hosting, `/tmp` may prohibit execution. The Unix installer only downloads and extracts there; it validates the binary from a staging file in the installation's `bin` directory before replacing an existing executable. If execution is denied in that destination too, ask the hosting provider which installation directory is permitted.
+
 Build from source with the current stable Rust toolchain:
 
 ```sh

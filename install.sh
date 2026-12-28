@@ -55,9 +55,6 @@ fi
 [ "$actual" = "$expected" ] || fail 'checksum mismatch; nothing was installed'
 tar -xzf "$temporary/$asset" -C "$temporary" fsc
 [ -f "$temporary/fsc" ] && [ ! -L "$temporary/fsc" ] || fail 'release does not contain a regular fsc binary'
-chmod 755 "$temporary/fsc"
-installed_version=$("$temporary/fsc" --version) || fail 'downloaded binary cannot run on this system'
-case "$installed_version" in 'fsc '*) ;; *) fail 'unexpected binary version output' ;; esac
 install_root=${FSC_INSTALL:-"$HOME/.fsc"}
 mkdir -p "$install_root/bin"
 install_root=$(cd "$install_root" && pwd -P)
@@ -66,6 +63,10 @@ bin_dir="$install_root/bin"
 staged_binary=$(mktemp "$bin_dir/.fsc.XXXXXXXX")
 cp "$temporary/fsc" "$staged_binary"
 chmod 755 "$staged_binary"
+# Shared hosts often mount /tmp with noexec. Validate on the destination
+# filesystem before replacing an existing installation, never from /tmp.
+installed_version=$("$staged_binary" --version) || fail "cannot execute the downloaded binary in $bin_dir; check execute permissions, mount options (noexec), or hosting restrictions. Any previous installation was left unchanged"
+case "$installed_version" in 'fsc '*) ;; *) fail 'unexpected binary version output; any previous installation was left unchanged' ;; esac
 mv -f "$staged_binary" "$bin_dir/fsc"
 staged_binary=
 printf '%s installed at %s\n' "$installed_version" "$bin_dir/fsc"
